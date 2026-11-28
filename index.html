@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>any-program · 求职视频</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  html,body{margin:0;padding:0;background:#010409;height:100%;}
+  #stage{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;}
+  canvas{max-width:100%;max-height:100%;}
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#8b949e;font:16px ui-monospace,monospace;background:#0d1117;}
+  #loading[hidden]{display:none;}
+</style>
+</head>
+<body>
+<div id="loading">loading fonts…</div>
+<div id="stage"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<script type="module">
+import { FPS, SIZE, DUR } from './timeline.js';
+import { render } from './motion.js';
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+// 字体全加载完才 READY（确定性要求）
+window.READY = false;
+try { await document.fonts.ready; } catch (e) {}
+window.READY = true;
+document.getElementById('loading').hidden = true;
+// 供 Actions 渲染器逐帧调用
+window.renderFrame = (t) => render(ctx, t);
+
+const q = new URLSearchParams(location.search);
+const t0 = parseFloat(q.get('t') || '0');
+
+if (q.get('still') === '1') {
+  render(ctx, t0);
+} else {
+  // 预览循环：从 t0 播放，循环
+  let t = t0;
+  let last = performance.now();
+  function loop(now) {
+    t += (now - last) / 1000; last = now;
+    if (t > DUR) t = 0;
+    render(ctx, t);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
+script>
+</body>
+</html>

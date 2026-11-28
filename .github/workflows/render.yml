@@ -1,0 +1,73 @@
+name: render
+on:
+  push:
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+
+      - name: Deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-jetbrains-mono fonts-noto-cjk
+          npm i playwright --no-fund --no-audit
+          npx playwright install chromium --with-deps
+
+      - name: Audio cut
+        run: |
+          ffmpeg -v error -y -ss 102.776 -t 52.684 -i audio/liquid-flame2.mp3 \
+            -af "afade=t=in:st=0:d=0.05,afade=t=out:st=52.2:d=0.48,loudnorm=I=-14:TP=-1.0:LRA=11" \
+            -ar 48000 -ac 2 audio/final.wav
+
+      - name: Render frames
+        run: node render_actions.mjs
+
+      - name: Assemble
+        run: |
+          mkdir -p out
+          ffmpeg -v error -y -r 30 -i frames/%05d.png -i audio/final.wav \
+            -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p -movflags +faststart \
+            -c:a aac -b:a 192k -shortest out/final.mp4
+
+      - name: QA
+        run: |
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate -of default=nw=1 out/final.mp4
+          # 黑帧检测（结尾黑帧会 FAIL）
+          ffmpeg -v error -i out/final.mp4 -vf blackdetect=d=0.5:pix_th=0.03 -an -f null - 2>&1 | tee qa_black.log
+          ! grep -q black_start qa_black.log || (echo "FAIL: black frames" && exit 1)
+          # 响度
+          ffmpeg -i out/final.mp4 -af ebur128=peak=true -f null - 2>&1 | tail -12
+
+      - name: Commit output
+        run: |
+          git config user.name "render-bot"
+          git config user.email "actions@github.com"
+          git fetch origin render-out || true
+          if git rev-parse --verify origin/render-out >/dev/null 2>&1; then
+            git checkout --detach origin/render-out
+          else
+            git checkout --orphan render-out
+          fi
+          git rm -rf --ignore-unmatch .
+          rm -rf frames out/*.wav
+          cp out/final.mp4 .
+          cp out/poster.png . || true
+          git add -f final.mp4
+          git commit -m "render ${{ github.sha }}"
+          git push origin HEAD:render-out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-mp4
+          path: out/final.mp4
