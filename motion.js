@@ -155,6 +155,7 @@ const ERRS = [
   ["ModuleNotFoundError: No module named '勇气'", C.red],
   ['$ git push --force   # 没用', C.text],
   ['error: 部署失败 (exit 1)', C.red],
+  ['# 本月 token 账单：¥86.40', C.orange],
 ];
 function problemContent(ctx, t) {
   // 标题（打字机 b4–b8）
@@ -204,6 +205,7 @@ const DIFF = [
   '从需求到上线，全程我负责',
   '网站 / 小程序 / 脚本 / 自动化工具',
   'AI 应用搭建与接入',
+  '先看效果，满意再付',
   '出问题我来修，直到你能用',
 ];
 function prPage(ctx, t) {
@@ -310,16 +312,18 @@ function termPage(ctx, t) {
     }
     ctx.restore();
   }
-  // chip ●在线接单 b84
-  const cp = pop(t, T * 84, 0.28);
+  // 算账对比 b84
+  const cp = pop(t, T * 84, 0.3);
   if (cp.a) {
-    ctx.save(); ctx.translate(960, 760); ctx.scale(cp.s, cp.s); ctx.globalAlpha = cp.a;
-    ctx.font = '700 30px "Noto Sans SC", sans-serif';
-    const s = '在线接单 · 微信直接说需求';
-    const tw = ctx.measureText(s).width;
-    ctx.fillStyle = '#238636'; roundRect(ctx, -tw / 2 - 42, -46, tw + 84, 66, 33); ctx.fill();
-    ctx.fillStyle = '#7ee787'; ctx.beginPath(); ctx.arc(-tw / 2 - 12, -13, 9, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; ctx.fillText(s, -tw / 2, -3);
+    ctx.save(); ctx.translate(960, 780); ctx.scale(cp.s, cp.s); ctx.globalAlpha = cp.a;
+    ctx.fillStyle = C.panel; roundRect(ctx, -620, -110, 1240, 220, 10); ctx.fill();
+    ctx.strokeStyle = C.border; ctx.stroke();
+    cross(ctx, -520, -38, 13, C.red, 4.5);
+    text(ctx, '自己折腾：token 烧钱 + 好几个晚上', -480, -26, 32, { color: C.text });
+    text(ctx, '¥86 + 3 晚', 520, -26, 30, { mono: true, color: C.red, align: 'right' });
+    check(ctx, -520, 44, 15, C.greenBright, 5);
+    text(ctx, '交给我：一次报价，做完验收', -480, 56, 32, { color: C.text });
+    text(ctx, '满意再付', 520, 56, 30, { mono: true, color: C.greenBright, align: 'right' });
     ctx.restore();
   }
 }
@@ -342,7 +346,7 @@ function ctaPage(ctx, t) {
   // 微信大块 b94
   const wp = pop(t, T * 94, 0.32);
   if (wp.a) {
-    ctx.save(); ctx.translate(960, 480); ctx.scale(wp.s, wp.s); ctx.globalAlpha = wp.a;
+    ctx.save(); ctx.translate(960, 452); ctx.scale(wp.s, wp.s); ctx.globalAlpha = wp.a;
     ctx.font = '800 84px "JetBrains Mono", monospace';
     const s = '微信 17850523307';
     const tw = ctx.measureText(s).width;
@@ -351,7 +355,18 @@ function ctaPage(ctx, t) {
     ctx.fillStyle = '#7ee787'; ctx.textAlign = 'center'; ctx.fillText(s, 0, 16);
     ctx.restore();
     // 复制按钮
-    text(ctx, '[ 点击复制 ]', 960, 620, 24, { mono: true, color: C.blue, align: 'center' });
+    text(ctx, '[ 点击复制 ]', 960, 540, 24, { mono: true, color: C.blue, align: 'center' });
+  }
+  // 承诺行 b98
+  const tp = rise(t, T * 98, 0.26, 12);
+  if (tp.a) {
+    ctx.save(); ctx.globalAlpha = tp.a * r.a; ctx.translate(0, tp.dy);
+    ctx.font = '700 30px "Noto Sans SC", sans-serif';
+    const s = '先看效果，满意再付';
+    const tw = ctx.measureText(s).width;
+    check(ctx, 960 - tw / 2 - 32, 612, 13, C.greenBright, 4.5);
+    text(ctx, s, 960, 622, 30, { color: C.greenBright, align: 'center', w: 700 });
+    ctx.restore();
   }
   // 配文 b100
   const sub = rise(t, T * 100, 0.3, 16);
