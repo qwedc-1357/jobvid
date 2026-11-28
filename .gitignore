@@ -1,0 +1,7 @@
+out/
+frames/
+node_modules/
+qa_*.jpg
+audio/final.wav
+audio/final.m4a
+*.log

@@ -53,17 +53,21 @@ jobs:
         run: |
           git config user.name "render-bot"
           git config user.email "actions@github.com"
+          # 先把产物拷到仓库外，避免切换分支时被工作区改动拦住
+          mkdir -p /tmp/renderout
+          cp out/final.mp4 /tmp/renderout/final.mp4
+          cp out/poster.png /tmp/renderout/poster.png 2>/dev/null || true
           git fetch origin render-out || true
           if git rev-parse --verify origin/render-out >/dev/null 2>&1; then
-            git checkout --detach origin/render-out
+            git checkout -f --detach origin/render-out
           else
             git checkout --orphan render-out
           fi
-          git rm -rf --ignore-unmatch .
-          rm -rf frames out/*.wav
-          cp out/final.mp4 .
-          cp out/poster.png . || true
-          git add -f final.mp4
+          git rm -rf --ignore-unmatch . >/dev/null 2>&1 || true
+          rm -rf frames
+          cp /tmp/renderout/final.mp4 ./final.mp4
+          cp /tmp/renderout/poster.png ./poster.png 2>/dev/null || true
+          git add -f final.mp4 poster.png
           git commit -m "render ${{ github.sha }}"
           git push origin HEAD:render-out
 
