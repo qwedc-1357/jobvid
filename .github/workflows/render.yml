@@ -67,7 +67,8 @@ jobs:
           rm -rf frames
           cp /tmp/renderout/final.mp4 ./final.mp4
           cp /tmp/renderout/poster.png ./poster.png 2>/dev/null || true
-          git add -f final.mp4 poster.png
+          git add -f final.mp4
+          if [ -f poster.png ]; then git add -f poster.png; fi
           git commit -m "render ${{ github.sha }}"
           git push origin HEAD:render-out
 
